@@ -1,16 +1,21 @@
 import React from 'react'
 import{useParams } from 'react-router-dom'
-import { useContext } from 'react'
+import { useContext ,useEffect} from 'react'
 import { AppContext } from '../context/AppContext.jsx'
 import { Link } from 'react-router-dom'
 import{useNavigate} from 'react-router-dom'
+
 
 export default function Doctors() {
 
   const {specialty } = useParams()
   const[filterDoctors, setFilterDoctors] = React.useState([])
-  const {doctors} = useContext(AppContext)
+  const {doctors,getDoctors} = useContext(AppContext)
   const navigate = useNavigate()
+  
+  useEffect(() => {
+    getDoctors();
+  }, [specialty]);
 
   const [showFilters, setShowFilters] = React.useState(false)
 

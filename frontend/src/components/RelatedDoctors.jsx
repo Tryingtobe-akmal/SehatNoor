@@ -3,7 +3,7 @@ import {useContext,useEffect,useState} from 'react'
 import { AppContext } from '../context/AppContext.jsx'
 import { useNavigate } from 'react-router-dom'
 
-const RelatedDoctors = ({ doctorDetails, speciality }) => {
+const RelatedDoctors = ({ doctorDetails, speciality}) => {
 
     const { doctors } = useContext(AppContext)
     const [relDoc,setRelDoc] = useState([])

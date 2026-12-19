@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
 import {AppContext} from '../context/AppContext.jsx'
-import { useContext } from 'react'
+import { useContext ,useEffect} from 'react'
 
 const TopDoctors = () => {
   const navigate = useNavigate()
-  const {doctors} = useContext(AppContext)
+  const {doctors,getDoctors} = useContext(AppContext)
+
+  useEffect(() => {
+    getDoctors();
+  }, []);
 
   return (
     <section className="py-12 text-center sm:py-16" aria-labelledby="top-doctors-title">

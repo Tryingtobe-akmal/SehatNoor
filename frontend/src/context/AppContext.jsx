@@ -16,7 +16,7 @@ const AppContextProvider = (props) => {
 
     const getDoctors =async() => {
         try{
-            const response = await axios.get(`${backendUrl}/api/doctor/get-all-doctors`)
+            const response = await axios.post(`${backendUrl}/api/doctor/get-all-doctors`)
             if(response.data.success){
                 setDoctors(response.data.doctors)
             }

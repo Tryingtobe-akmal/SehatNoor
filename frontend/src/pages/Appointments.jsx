@@ -1,13 +1,17 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
-import { useContext } from 'react'
+import { useContext ,useEffect } from 'react'
 import { AppContext } from '../context/AppContext.jsx'
 import {assets} from '../assets/assets.js'
 import RelatedDoctors from '../components/RelatedDoctors.jsx'
 
 const Appointments = () => {
-  const { doctors } = useContext(AppContext)
+  const { doctors,getDoctors } = useContext(AppContext)
   const { docId } = useParams()
+
+  useEffect(() => {
+    getDoctors();
+  }, [docId]);
 
   const [doctorDetails, setDoctorDetails] = React.useState(null)
   const [docSlots,setDocSlots] = React.useState([])
@@ -142,7 +146,7 @@ const Appointments = () => {
         </button>
       </div>
       {/* Listing Related Doctors */}
-      <RelatedDoctors doctorDetails={doctorDetails} speciality={doctorDetails.speciality} />
+      <RelatedDoctors doctorDetails={doctorDetails} speciality={doctorDetails.speciality}  />
     </section>
   )
 }
