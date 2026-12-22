@@ -9,7 +9,7 @@ import upload from '../middlewares/multer.js';
 
 userRouter.post('/register', registerUser);
 userRouter.post('/login', loginUser);
-userRouter.post('/get-profile', authUser, getUserProfile);
+userRouter.get('/get-profile', authUser, getUserProfile);
 userRouter.post('/update-profile',upload.single('image'), authUser, updateUserProfile);
 
 export { userRouter };

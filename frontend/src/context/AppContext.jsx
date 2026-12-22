@@ -1,4 +1,4 @@
-import { createContext, useState } from 'react'
+import { createContext, useState,useEffect } from 'react'
 import {doctors} from '../assets/assets.js'
 import axios from 'axios'
 import { toast } from 'react-toastify'
@@ -13,6 +13,7 @@ const AppContextProvider = (props) => {
 
     const [doctors,setDoctors] = useState([])
     const [token,SetToken] = useState(localStorage.getItem('token') || null)
+    const [userProfile,setUserProfile] = useState(null);
 
     const getDoctors =async() => {
         try{
@@ -25,6 +26,22 @@ const AppContextProvider = (props) => {
         }
     }
 
+
+    const loadUserProfileData = async () => {
+        try {
+            const response = await axios.get(`${backendUrl}/api/user/get-profile`, {    
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            if (response.data.success) {
+                setUserProfile(response.data.user);
+            }
+        } catch (error) {
+            toast.error(response.data.message || 'Failed to fetch user profile');
+        }
+    };
+
     const value = {
         doctors,
         currencySymbol,
@@ -32,10 +49,14 @@ const AppContextProvider = (props) => {
         token,
         SetToken,
         setDoctors,
-        getDoctors
+        getDoctors,
+        loadUserProfileData,
+        userProfile,
+        setUserProfile
     }
 
 
+ 
 
     
     return (
