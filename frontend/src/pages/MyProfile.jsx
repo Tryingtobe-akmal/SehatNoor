@@ -5,9 +5,12 @@ import { AppContext } from '../context/AppContext.jsx'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 
+
 const MyProfile = () => {
 
   const { userProfile,setUserProfile,token,loadUserProfileData,backendUrl} = useContext(AppContext);
+
+  const [image,setImage] = React.useState(null);
 
   //date format conversion function to convert dd-mm-yyyy to yyyy-mm-dd for input type date
   const toInputDate = (value = '') => {
@@ -28,6 +31,10 @@ const MyProfile = () => {
           formData.append('gender', userProfile.gender);
           formData.append('dob', userProfile.dob);
 
+          if(image){
+            formData.append('image', image);
+          }
+
           const response = await axios.post(`${backendUrl}/api/user/update-profile`, formData, {
             headers: {
               'Authorization': `Bearer ${token}`, 
@@ -35,6 +42,7 @@ const MyProfile = () => {
           });
               if (response.data.success) {
                 await loadUserProfileData();
+                setImage(null); 
                 setIsEdit(false);
                 toast.success(response.data.message || 'User profile updated successfully');
               }else{
@@ -71,7 +79,17 @@ const MyProfile = () => {
   // });
   return userProfile && (
     <div className="max-w-lg flex flex-col gap-2 mx-auto  text-sm border border-gray-200 rounded-lg p-4">
-      <img src={userProfile.image} alt="" className="w-36 rounded" />
+      {
+        isEdit
+        ? <label htmlFor="image" className="cursor-pointer">
+          <div className="inline-block relative curser-pointer">
+            <img className="w-36 rounded opacity-75" src={image ? URL.createObjectURL(image) : userProfile.image} alt="" />
+            <img  className="w-10 absolute bottom-10 right-12" src={image ? "" : assets.upload_icon} alt="" />
+          </div>
+          <input type="file" id="image" hidden onChange={(e)=>setImage(e.target.files[0])} />
+        </label>
+        : <img className="w-32 h-32 rounded-full" src={userProfile.image} alt="Profile" />
+      }
       {
         isEdit
           ? <input className="bg-gray-50 text-3xl font-medium max-w-60 mt-4" type="text" value={userProfile.name} onChange={(e) => setUserProfile((prev) => ({ ...prev, name: e.target.value }))} />

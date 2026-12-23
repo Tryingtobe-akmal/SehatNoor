@@ -7,7 +7,7 @@ import { AppContext } from '../context/AppContext.jsx';
 const Navbar = () => {
     const navigate = useNavigate();
 
-    const {token,SetToken} = useContext(AppContext);
+    const {token,SetToken,userProfile} = useContext(AppContext);
 
     const [showMenu, setShowMenu] = useState(false);
     const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -46,7 +46,7 @@ const Navbar = () => {
                 token ?
                  <div className='flex items-center gap-2 group relative'>
                     <button type="button" onClick={() => setShowProfileMenu((open) => !open)} aria-expanded={showProfileMenu} aria-label="Toggle profile menu" className="flex items-center gap-2">
-                        <img className='w-8 rounded-full cursor-pointer' src={assets.profile_pic} alt="" />
+                        <img className='w-8 rounded-full cursor-pointer' src={userProfile?.image} alt="" />
                         <img className='w-2.5 cursor-pointer' src={assets.dropdown_icon} alt="" />
                     </button>
                     <div className={`absolute top-full right-0 pt-2 text-base font-medium text-gray-600 z-20  md: group-hover:block ${showProfileMenu ? 'block' : 'hidden '}`}>
