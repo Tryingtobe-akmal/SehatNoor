@@ -2,10 +2,51 @@ import React from 'react'
 import { assets } from '../assets/assets.js'
 import { useContext,useEffect} from 'react'
 import { AppContext } from '../context/AppContext.jsx'
+import axios from 'axios'
+import { toast } from 'react-toastify'
 
 const MyProfile = () => {
 
-  const { userProfile,setUserProfile,token,loadUserProfileData} = useContext(AppContext);
+  const { userProfile,setUserProfile,token,loadUserProfileData,backendUrl} = useContext(AppContext);
+
+  //date format conversion function to convert dd-mm-yyyy to yyyy-mm-dd for input type date
+  const toInputDate = (value = '') => {
+        const s = value.trim();
+        const m = s.match(/^(\d{2})-(\d{2})-(\d{4})$/); // dd-mm-yyyy
+        if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+    };
+
+  const updateUserProfileData = async () => {
+
+    try{
+
+          const formData = new FormData();
+          formData.append('name', userProfile.name);
+          formData.append('phone', userProfile.phone);
+          formData.append('address', JSON.stringify(userProfile.address || {}));
+          formData.append('gender', userProfile.gender);
+          formData.append('dob', userProfile.dob);
+
+          const response = await axios.post(`${backendUrl}/api/user/update-profile`, formData, {
+            headers: {
+              'Authorization': `Bearer ${token}`, 
+            }
+          });
+              if (response.data.success) {
+                await loadUserProfileData();
+                setIsEdit(false);
+                toast.success(response.data.message || 'User profile updated successfully');
+              }else{
+                toast.error(response.data.message);
+              }
+
+      }catch(error){
+        console.log(error);
+        toast.error(error.response?.data?.message || 'Failed to update user profile');
+      }
+    }
+
 
   useEffect(() => {
         if(token){
@@ -13,7 +54,7 @@ const MyProfile = () => {
         }else{
           setUserProfile(null);
         }
-      }, []);
+      }, [token]);
   
   const [isEdit, setIsEdit] = React.useState(false);
   // const [userData, setUserData] = React.useState({
@@ -33,7 +74,7 @@ const MyProfile = () => {
       <img src={userProfile.image} alt="" className="w-36 rounded" />
       {
         isEdit
-          ? <input className="bg-gray-50 text-3xl font-medium max-w-60 mt-4" type="text" value={userProfile.name} onChange={(e) => setUserData((prev) => ({ ...prev, name: e.target.value }))} />
+          ? <input className="bg-gray-50 text-3xl font-medium max-w-60 mt-4" type="text" value={userProfile.name} onChange={(e) => setUserProfile((prev) => ({ ...prev, name: e.target.value }))} />
           : <span className="text-3xl font-medium mt-4 text-neutral-800">{userProfile.name}</span>
       }
       <hr className="bg-gray-200 h-[1px] border-0" />
@@ -45,16 +86,16 @@ const MyProfile = () => {
           <p className="font-medium">Phone:</p>
           {
             isEdit
-              ? <input className="bg-gray-100 max-w-52" type="text" value={userProfile.phone} onChange={(e) => setUserData((prev) => ({ ...prev, phone: e.target.value }))} />
+              ? <input className="bg-gray-100 max-w-52" type="text" value={userProfile.phone} onChange={(e) => setUserProfile((prev) => ({ ...prev, phone: e.target.value }))} />
               : <p className="text-blue-500">{userProfile.phone}</p>
           }
           <p className="font-medium">Address:</p>
           {
             isEdit
               ? <p>
-                <input  className="bg-gray-50" type="text" value={userProfile.address.line1} onChange={(e) => setUserData((prev) => ({ ...prev, address: { ...prev.address, line1: e.target.value } }))} />
+                <input  className="bg-gray-50" type="text" value={userProfile.address.line1} onChange={(e) => setUserProfile((prev) => ({ ...prev, address: { ...prev.address, line1: e.target.value } }))} />
                 <br />
-                <input className="bg-gray-50" type="text" value={userProfile.address.line2} onChange={(e) => setUserData((prev) => ({ ...prev, address: { ...prev.address, line2: e.target.value } }))} />
+                <input className="bg-gray-50" type="text" value={userProfile.address.line2} onChange={(e) => setUserProfile((prev) => ({ ...prev, address: { ...prev.address, line2: e.target.value } }))} />
               </p>
               :
               <p className="text-gray-500">{userProfile.address.line1}<br />{userProfile.address.line2}</p>
@@ -67,7 +108,7 @@ const MyProfile = () => {
           <p className="font-medium">Gender:</p>
           {
             isEdit ?
-              <select className='max-w-20 bg-gray-100' value={userProfile.gender} onChange={(e) => setUserData((prev) => ({ ...prev, gender: e.target.value }))}>
+              <select className='max-w-20 bg-gray-100' value={userProfile.gender} onChange={(e) => setUserProfile((prev) => ({ ...prev, gender: e.target.value }))}>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
                 <option value="Other">Other</option>
@@ -78,7 +119,7 @@ const MyProfile = () => {
           <p className="font-medium">Date of Birth:</p>
           {
             isEdit ?
-              <input className="bg-gray-100 max-w-28" type="date" value={userProfile.dob} onChange={(e) => setUserData((prev) => ({ ...prev, dob: e.target.value }))} />
+              <input className="bg-gray-100 max-w-28" type="date" value={toInputDate(userProfile.dob)} onChange={(e) => setUserProfile((prev) => ({ ...prev, dob: e.target.value }))} />
               :
               <p className="text-gray-400">{userProfile.dob}</p>
           }
@@ -87,12 +128,13 @@ const MyProfile = () => {
       <div className="mt-10">
         {
           isEdit
-            ? <button className="border border-[#5f6fff] font-medium py-2 px-8 rounded-full hover:bg-[#5f6fff] hover:text-white transition duration-300" onClick={() => setIsEdit(false)}>Save Information</button>
+            ? <button className="border border-[#5f6fff] font-medium py-2 px-8 rounded-full hover:bg-[#5f6fff] hover:text-white transition duration-300" onClick={() => updateUserProfileData()}>Save Information</button>
             : <button className="border border-[#5f6fff] font-medium py-2 px-8 rounded-full hover:bg-[#5f6fff] hover:text-white transition duration-300" onClick={() => setIsEdit(true)}>Edit</button>
         }
       </div>
     </div>
   )
 }
+
 
 export default MyProfile
